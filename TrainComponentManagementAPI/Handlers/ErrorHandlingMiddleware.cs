@@ -23,18 +23,19 @@ namespace TrainComponentManagementAPI.Handlers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "An unhandled exception occurred.");
-                await HandleExceptionAsync(context, ex);
+                await HandleExceptionAsync(context);
             }
         }
 
-        private static Task HandleExceptionAsync(HttpContext context, Exception ex)
+        // The full exception is logged above; the client only gets a generic message and a trace id.
+        private static Task HandleExceptionAsync(HttpContext context)
         {
             var code = HttpStatusCode.InternalServerError;
 
             var result = JsonSerializer.Serialize(new
             {
-                error = ex.Message,
-                details = ex.InnerException?.Message
+                error = "An unexpected error occurred.",
+                traceId = context.TraceIdentifier
             });
 
             context.Response.ContentType = "application/json";

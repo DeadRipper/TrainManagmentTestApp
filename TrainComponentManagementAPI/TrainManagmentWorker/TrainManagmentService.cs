@@ -30,10 +30,19 @@ namespace TrainComponentManagementAPI.TrainManagmentWorker
                 var result = await policy.ExecuteAndCaptureAsync(
                     async () =>
                     await context.SaveChangesAsync());
+
+                // ExecuteAndCaptureAsync does not throw: failure after all retries is reported in the result.
+                if (result.Outcome != OutcomeType.Successful)
+                {
+                    _log?.LogError(result.FinalException, "SaveChanges failed after retries");
+                    return false;
+                }
+
                 return true;
             }
             catch (Exception ex)
             {
+                _log?.LogError(ex, "SaveChanges failed unexpectedly");
                 return false;
             }
         }
