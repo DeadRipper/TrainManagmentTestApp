@@ -47,7 +47,8 @@ namespace TrainComponentManagementAPI.Controllers
                 return BadRequest("Quantity cannot be assigned to this component.");
 
             component.Quantity = requestBody.Quantity;
-            await _service.SavedContextInDB(_context);
+            if (!await _service.SavedContextInDB(_context))
+                return StatusCode(StatusCodes.Status500InternalServerError, new { error = "The change could not be saved." });
 
             return Ok();
         }

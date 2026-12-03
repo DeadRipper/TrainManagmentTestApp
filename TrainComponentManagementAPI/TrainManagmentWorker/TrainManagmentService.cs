@@ -122,7 +122,11 @@ namespace TrainComponentManagementAPI.TrainManagmentWorker
 
                 componentSearch.CanAssignQuantity = component.CanAssignQuantity;
 
-                await SavedContextInDB(context);
+                if (!await SavedContextInDB(context))
+                {
+                    _log.LogError("UpdateComponent :: changes for component {ComponentId} were not saved", component.Id);
+                    return null;
+                }
 
                 return component;
             }
